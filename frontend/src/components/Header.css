@@ -1,0 +1,50 @@
+/* Main header container */
+.app-header {
+  display: flex;
+  justify-content: space-between; /* Pushes logo and nav to opposite ends */
+  align-items: center; /* Vertically aligns everything in the center */
+  padding: 1rem 2rem;
+  background-color: #282c34;
+  color: white;
+  border-bottom: 2px solid #61dafb;
+}
+
+/* Container for the logo image and text */
+.logo-container {
+  display: flex;
+  align-items: center; /* Aligns the logo image and text vertically */
+  gap: 0.75rem; /* Creates space between the logo and the text */
+}
+
+/* Styling for the logo image itself */
+.logo-image {
+  height: 32px; /* Control the size of your logo */
+  width: 32px;
+}
+
+/* Styling for the site title text */
+.logo-text {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+/* Navigation links styling */
+.app-header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.app-header nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 1.1rem;
+  padding: 0.5rem;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.3s ease;
+}
+
+.app-header nav a:hover,
+.app-header nav a.active {
+  color: #61dafb;
+  border-bottom-color: #61dafb;
+}

@@ -1,0 +1,10 @@
+/*
+ This container class is used in App.js to wrap the main content area.
+ It centers the content and prevents it from spanning the full width of the screen
+ on large displays, which improves readability.
+*/
+.container {
+  max-width: 1200px;  /* Sets a maximum width for the content */
+  margin: 0 auto;     /* Centers the container horizontally */
+  padding: 2rem;      /* Adds some space between the content and the container edge */
+}
