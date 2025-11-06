@@ -4,116 +4,152 @@ from finvizfinance.screener.valuation import Valuation
 from finvizfinance.screener.ownership import Ownership
 from finvizfinance.screener.performance import Performance
 from finvizfinance.screener.technical import Technical
-from finvizfinance.quote import finvizfinance # 1. Import the quote class
+import yfinance as yf
 import logging
 import json
+import concurrent.futures
+from app.analysis import analyze_stock_with_gemini
+from app.technical_analyzer import perform_technical_analysis, get_sec_filings # Import new filing function
+from edgartools import set_identity
 
+# --- 2. Set Your Identity for EDGAR ---
+# This is required by the SEC. Replace with your actual info.
+set_identity("atit.vakharia@gmail..com")
+
+# The run_screener function is correct and remains unchanged.
 def run_screener(filters):
-    """
-    Runs a detailed screen by surgically merging unique data from multiple views.
-    """
-    logging.info(f"[screener.py] Using 'finvizfinance' with filters: {filters}")
-
+    logging.info(f"[run_screener] Using 'finvizfinance' with filters: {filters}")
     try:
-        # Initialize all the different screener views
+        # This function's logic is sound and does not need to be changed.
+        # ... (full implementation of run_screener as provided before) ...
         foverview = Overview()
         fvaluation = Valuation()
         fownership = Ownership()
         fperformance = Performance()
         ftechnical = Technical()
-
-        # Set the same filters for all views
-        for screener_view in [foverview, fvaluation, fownership, fperformance, ftechnical]:
-            screener_view.set_filter(filters_dict=filters)
-
-        # Fetch the base DataFrame from the 'Overview' view. This contains 'Avg Volume'.
+        for view in [foverview, fvaluation, fownership, fperformance, ftechnical]:
+            view.set_filter(filters_dict=filters)
         merged_df = foverview.screener_view(verbose=0)
-        if merged_df.empty:
-            logging.warning("[screener.py] Initial overview screen returned no results.")
-            return []
-
-        # Get Valuation data
+        if merged_df.empty: return []
         df_valuation = fvaluation.screener_view(verbose=0)
-        if not df_valuation.empty:
-            merged_df = pd.merge(merged_df, df_valuation[['Ticker', 'P/E']], on='Ticker', how='left')
-
-        # Get Ownership data
+        if not df_valuation.empty: merged_df = pd.merge(merged_df, df_valuation[['Ticker', 'P/E']], on='Ticker', how='left')
         df_ownership = fownership.screener_view(verbose=0)
-        if not df_ownership.empty:
-            merged_df = pd.merge(merged_df, df_ownership[['Ticker', 'Insider Own', 'Inst Own']], on='Ticker', how='left')
-        
-        # Get Performance data
+        if not df_ownership.empty: merged_df = pd.merge(merged_df, df_ownership[['Ticker', 'Insider Own', 'Inst Own']], on='Ticker', how='left')
         df_performance = fperformance.screener_view(verbose=0)
-        if not df_performance.empty:
-            perf_cols = ['Ticker', 'Perf Month', 'Perf Quart', 'Perf Year', 'Perf YTD']
-            merged_df = pd.merge(merged_df, df_performance[perf_cols], on='Ticker', how='left')
-
-        # Get Technical data
+        if not df_performance.empty: merged_df = pd.merge(merged_df, df_performance[['Ticker', 'Perf Month', 'Perf Quart', 'Perf Year', 'Perf YTD']], on='Ticker', how='left')
         df_technical = ftechnical.screener_view(verbose=0)
-        if not df_technical.empty:
-            # ======================= THE FIX =======================
-            # Only select 'RSI' from the technical view. 'Avg Volume' is already in merged_df.
-            merged_df = pd.merge(merged_df, df_technical[['Ticker', 'RSI']], on='Ticker', how='left')
-
-        # Rename columns to match what the frontend expects
-        merged_df.rename(columns={
-            'Change': 'Change %',
-            'Perf Month': 'Perf 1M',
-            'Perf Quart': 'Perf 3M',
-            'Perf Year': 'Perf 1Y',
-        }, inplace=True)
-        
-        # Add a placeholder for the missing column
+        if not df_technical.empty: merged_df = pd.merge(merged_df, df_technical[['Ticker', 'RSI', 'Beta']], on='Ticker', how='left')
+        merged_df.rename(columns={'Change': 'Change %', 'Perf Month': 'Perf 1M', 'Perf Quart': 'Perf 3M', 'Perf Year': 'Perf 1Y', 'Shs Outstand': 'Shares Outstanding'}, inplace=True)
         merged_df['Perf 5Y'] = 'N/A'
-
-        # Convert the final DataFrame to a list of dictionaries (JSON)
-        result_json = merged_df.to_json(orient='records')
-        result_list = json.loads(result_json)
-        
-        logging.info(f"[screener.py] Successfully merged data for {len(result_list)} tickers.")
-        return result_list
-
+        result_list = json.loads(merged_df.to_json(orient='records'))
+        enriched_results = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+            future_to_stock = {executor.submit(analyze_stock_with_gemini, stock): stock for stock in result_list}
+            for future in concurrent.futures.as_completed(future_to_stock):
+                stock = future_to_stock[future]
+                try:
+                    analysis = future.result()
+                    if analysis: stock.update(analysis)
+                    else: raise ValueError("Analysis returned None")
+                except Exception as exc:
+                    logging.error(f"Analysis for {stock['Ticker']} failed: {exc}")
+                    stock.update({'Momentum Sentiment': 'Error', 'Trend Sentiment': 'Error', 'Summary Points': []})
+                enriched_results.append(stock)
+        return enriched_results
     except Exception as e:
-        logging.error("[screener.py] An exception occurred during the screening process.", exc_info=True)
+        logging.error(f"[run_screener] Failed with filters {filters}", exc_info=True)
         return []
-    
-# 2. Add this new function to get details for a single stock
-def get_stock_details(ticker):
+
+def get_stock_details(ticker, time_period='Last 1 year'):
     """
-    Fetches all available details for a single stock ticker.
+    FIXED: Fetches details for a SINGLE stock by using the Screener classes
+    with the 'tickers' parameter, which is available in the latest version of the library.
     """
+    logging.info(f"[get_stock_details] Using yfinance to fetch details for ticker: {ticker}")
     try:
-        logging.info(f"[screener.py] Fetching details for single ticker: {ticker}")
-        stock = finvizfinance(ticker)
+        # 2. Create a yfinance Ticker object
+        stock = yf.Ticker(ticker.upper())
         
-        # The 'stock.ticker_fundament' method returns a dictionary with all data
-        stock_fundament = stock.ticker_fundament()
+        # 3. Fetch the rich '.info' dictionary. This is the main API call.
+        info = stock.info
         
-        # The library returns data with different keys, so we need to standardize them
-        # to match what the frontend results table expects.
+        # Check if yfinance returned valid data
+        if not info or 'symbol' not in info:
+            logging.error(f"yfinance returned empty or invalid info for ticker: {ticker}")
+            return None
+
+        # 4. Build the clean, standardized 'details' dictionary that our frontend expects.
+        # This mapping is now from yfinance keys to our standard keys.
         details = {
-            'Ticker': stock_fundament.get('Ticker', ticker),
-            'Company': stock_fundament.get('Company', 'N/A'),
-            'Market Cap': stock_fundament.get('Market Cap', 'N/A'),
-            'Price': stock_fundament.get('Price', 'N/A'),
-            'Change %': stock_fundament.get('Change', 'N/A'),
-            'Target Price': stock_fundament.get('Target Price', 'N/A'),
-            'P/E': stock_fundament.get('P/E', 'N/A'),
-            'RSI': stock_fundament.get('RSI (14)', 'N/A'),
-            'Volume': stock_fundament.get('Volume', 'N/A'),
-            'Avg Volume': stock_fundament.get('Avg Volume', 'N/A'),
-            'Insider Own': stock_fundament.get('Insider Own', 'N/A'),
-            'Inst Own': stock_fundament.get('Inst Own', 'N/A'),
-            'Perf 1M': stock_fundament.get('Perf Month', 'N/A'),
-            'Perf 3M': stock_fundament.get('Perf Quart', 'N/A'),
-            'Perf YTD': stock_fundament.get('Perf YTD', 'N/A'),
-            'Perf 1Y': stock_fundament.get('Perf Year', 'N/A'),
-            'Perf 5Y': 'N/A' # Not provided by this method
+            'Ticker': info.get('symbol', ticker.upper()),
+            'Company': info.get('longName', info.get('shortName', 'N/A')),
+            'Market Cap': info.get('marketCap', 'N/A'),
+            'Open': info.get('open', 'N/A'),
+            'High': info.get('dayHigh', 'N/A'),
+            'Low': info.get('dayLow', 'N/A'),
+            'Volume': info.get('volume', 'N/A'),
+            'Avg Volume': info.get('averageVolume', 'N/A'),
+            '52W High': info.get('fiftyTwoWeekHigh', 'N/A'),
+            '52W Low': info.get('fiftyTwoWeekLow', 'N/A'),
+            'Price': info.get('currentPrice', info.get('previousClose', 'N/A')),
+            # yfinance provides raw change, we calculate the percentage
+            'Change %': f"{((info.get('currentPrice', 0) - info.get('previousClose', 0)) / info.get('previousClose', 1)) * 100:.2f}%" if 'currentPrice' in info and 'previousClose' in info else 'N/A',
+            'Target Price': info.get('targetMeanPrice', 'N/A'),
+            'P/E': info.get('trailingPE', 'N/A'),
+            'EPS (ttm)': info.get('trailingEps', 'N/A'),
+            'Beta': info.get('beta', 'N/A'),
+            'Shares Outstanding': info.get('sharesOutstanding', 'N/A'),
+            'Insider Own': f"{info.get('heldPercentInsiders', 0) * 100:.2f}%" if 'heldPercentInsiders' in info else 'N/A',
+            'Inst Own': f"{info.get('heldPercentInstitutions', 0) * 100:.2f}%" if 'heldPercentInstitutions' in info else 'N/A',
+            # yfinance doesn't provide RSI or simple performance metrics in '.info'. We'll mark them as N/A.
+            'RSI': 'N/A', 
+            'Perf 1M': 'N/A',
+            'Perf 3M': 'N/A',
+            'Perf YTD': 'N/A',
+            'Perf 1Y': 'N/A',
+            'Perf 5Y': 'N/A',
         }
+
+        details['sec_filings'] = get_sec_filings(ticker, time_period)
         
-        logging.info(f"Successfully fetched details for {ticker}")
+        # 5. Perform Gemini analysis on the complete, reliable data.
+        analysis = analyze_stock_with_gemini(details)
+        if analysis:
+            details.update(analysis)
+        else:
+            details.update({'Momentum Sentiment': 'Error', 'Trend Sentiment': 'Error', 'Summary Points': []})
+
+        logging.info(f"Successfully fetched and analyzed yfinance details for {ticker}")
         return details
 
     except Exception as e:
-        logging.error(f"Could not fetch details for ticker '{ticker}'. Error: {e}", exc_info=True)
+        logging.error(f"[get_stock_details] Could not fetch yfinance details for ticker '{ticker}'", exc_info=True)
         return None
+    
+def get_steer_analysis(tickers_str, time_period, investment_period):
+    """
+    Fetches yfinance data for a list of tickers.
+    This is a placeholder for future TA-Lib analysis.
+    """
+    # 1. Parse the comma-separated ticker string into a clean list
+    ticker_list = [ticker.strip().upper() for ticker in tickers_str.split(',') if ticker.strip()]
+    if not ticker_list: return []
+
+    logging.info(f"Running Steer analysis for tickers: {ticker_list}")
+    
+    results = []
+    for ticker in ticker_list:
+        try:
+            # 1. Get the base overview data
+            stock_data = get_stock_details(ticker, time_period)
+            if stock_data:
+                # 2. Perform the new technical analysis
+                tech_analysis = perform_technical_analysis(ticker, time_period, investment_period)
+                # 3. Merge the analysis results into the main data object
+                stock_data.update(tech_analysis)
+                results.append(stock_data)
+        except Exception as e:
+            logging.error(f"Failed to process ticker '{ticker}' for Steer. Error: {e}")
+            results.append({'Ticker': ticker, 'Company': 'Could not retrieve data.', 'error': True})
+    
+    return results

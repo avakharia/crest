@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'; // 1. Import useMemo
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { useStockCache } from '../context/StockCacheContext';
 import './Scout.css';
 import {
     formatMarketCap, formatCurrency, formatDecimal,
@@ -22,6 +23,13 @@ const getColorClass = (value) => {
     return numericValue < 0 ? 'negative' : 'positive';
 };
 
+const getSentimentClass = (sentiment) => {
+    if (!sentiment) return '';
+    const sentimentLower = sentiment.toLowerCase();
+    console.log(sentimentLower)
+    return `sentiment-${sentimentLower}`; // e.g., 'sentiment-good'
+};
+
 function Scout() {
     const [filters, setFilters] = useState({
         "Market Cap.": "Any",
@@ -32,6 +40,7 @@ function Scout() {
     const [results, setResults] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const { setCachedResults } = useStockCache(); // Get the function to update the cache
 
     const [sortConfig, setSortConfig] = useState({ key: 'Market Cap', direction: 'descending' });
 
@@ -46,7 +55,7 @@ function Scout() {
                 // Helper to parse values that might be strings ('5.5%', '1.2B', etc.)
                 const parseSortableValue = (val) => {
                     if (val === null || val === undefined || val === 'N/A' || val === '-') return -Infinity;
-                    const stringVal = String(val).replace(/[\$,%]/g, '');
+                    const stringVal = String(val).replace(/[$,%]/g, '');
                     const lastChar = stringVal.slice(-1).toUpperCase();
                     
                     let numericVal = parseFloat(stringVal);
@@ -90,6 +99,7 @@ function Scout() {
         setIsLoading(true);
         setError('');
         setResults([]); // Clear previous results immediately
+        setCachedResults([]); // Clear the cache on a new search
 
         const activeFilters = Object.fromEntries(
             Object.entries(filters).filter(([_, value]) => value !== 'Any')
@@ -103,8 +113,10 @@ function Scout() {
 
         try {
             const response = await axios.get('http://localhost:5001/api/scout', { params: activeFilters });
-            setResults(response.data || []);
-            if (response.data.length === 0) {
+            const data = response.data || [];
+            setResults(data);
+            setCachedResults(data); // <<< POPULATE THE CACHE
+            if (data.length === 0) {
                  setError("No stocks found matching your criteria.");
             }
         } catch (err) {
@@ -152,7 +164,7 @@ function Scout() {
                                         {/* 7. Table headers are now clickable buttons for sorting */}
                                         <tr>
                                             {/* Helper to render header with sort indicator */}
-                                            {['Ticker', 'Company', 'Market Cap', 'Price', 'Change %', 'Target Price', 'P/E', 'RSI', 'Volume', 'Avg Volume', 'Insider Own', 'Inst Own', 'Perf 1M', 'Perf 3M', 'Perf YTD', 'Perf 1Y', 'Perf 5Y'].map((colName) => (
+                                            {['Ticker', 'Company', 'Market Cap', 'Price', 'Change %', 'Momentum Sentiment', 'Trend Sentiment', 'Target Price', 'P/E', 'RSI', 'Volume', 'Avg Volume', 'Insider Own', 'Inst Own', 'Perf 1M', 'Perf 3M', 'Perf YTD', 'Perf 1Y', 'Perf 5Y'].map((colName) => (
                                                 <th key={colName} onClick={() => requestSort(colName)} className="sortable-header">
                                                     {colName}
                                                     {sortConfig.key === colName && (
@@ -173,6 +185,8 @@ function Scout() {
                                                 <td>{formatCurrency(stock.Price)}</td>
                                                 {/* 8. Apply conditional coloring class */}
                                                 <td className={getColorClass(stock['Change %'])}>{formatPercentage(stock['Change %'])}</td>
+                                                <td><span className={`sentiment-badge ${getSentimentClass(stock['momentum_sentiment'])}`}>{stock['momentum_sentiment']}</span></td>
+                                                <td><span className={`sentiment-badge ${getSentimentClass(stock['trend_sentiment'])}`}>{stock['trend_sentiment']}</span></td>
                                                 <td>{formatCurrency(stock['Target Price'])}</td>
                                                 <td>{formatDecimal(stock['P/E'])}</td>
                                                 <td>{formatDecimal(stock.RSI)}</td>

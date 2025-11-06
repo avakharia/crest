@@ -1,15 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css'; // Imports the global stylesheet
+import './index.css';
 import App from './App';
+import { StockCacheProvider } from './context/StockCacheContext'; // 1. Import the provider
 
-// Find the root element in your public/index.html
-const rootElement = document.getElementById('root');
-const root = ReactDOM.createRoot(rootElement);
-
-// Render the main App component inside the root element
+const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    {/* 2. Wrap the App component */}
+    <StockCacheProvider>
+      <App />
+    </StockCacheProvider>
   </React.StrictMode>
 );

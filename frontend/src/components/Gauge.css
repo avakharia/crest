@@ -1,0 +1,82 @@
+.gauge-container {
+    text-align: center;
+    padding: 2rem;
+    max-width: 800px;
+    margin: 2rem auto;
+}
+
+.gauge-container h1 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.gauge-container p {
+    font-size: 1.2rem;
+    color: #555;
+    margin-bottom: 3rem;
+}
+
+.search-container {
+    position: relative; /* This is crucial for positioning the suggestions dropdown */
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1.2rem;
+    border-radius: 30px; /* Rounded pill shape */
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #61dafb;
+    box-shadow: 0 4px 20px rgba(97, 218, 251, 0.3);
+}
+
+.suggestions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.suggestion-item {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background-color: #f8f9fa;
+}
+
+.suggestion-ticker {
+    font-weight: bold;
+    color: #2c3e50;
+    margin-right: 1rem;
+    display: inline-block;
+    width: 70px;
+}
+
+.suggestion-name {
+    color: #555;
+}

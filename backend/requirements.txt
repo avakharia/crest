@@ -1,4 +1,9 @@
 Flask
 Flask-Cors
 finvizfinance
+yfinance
 pandas
+python-dotenv
+google-generativeai
+TA-Lib
+edgartools

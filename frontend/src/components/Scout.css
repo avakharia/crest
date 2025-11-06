@@ -92,7 +92,7 @@
 }
 
 .filter-bar button {
-  background-color: #61dafb;
+  background-color: navy;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -212,3 +212,19 @@
     color: #e74c3c;
     font-weight: 500;
 }
+
+.sentiment-badge {
+    padding: 0.3rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #fff;
+    text-align: center;
+    min-width: 70px;
+    display: inline-block;
+}
+
+.sentiment-good { background-color: #27ae60; }
+.sentiment-neutral { background-color: #f39c12; }
+.sentiment-bad { background-color: #e74c3c; }
+.sentiment-error { background-color: #7f8c8d; }

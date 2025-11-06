@@ -1,55 +1,207 @@
 .stock-page-container {
-    width: 90%;
-    max-width: 1000px;
-    margin: 2rem auto;
-    padding: 2rem;
+    /* 1. Make the container full-width */
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1rem 2rem; /* Adjust padding for a full-width look */
+    box-sizing: border-box; /* Important for full-width layouts */
     background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .stock-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: center; /* Vertically align title and button */
     border-bottom: 1px solid #e0e0e0;
     padding-bottom: 1rem;
     margin-bottom: 2rem;
 }
 
 .stock-header h1 {
-    margin: 0;
+    margin: 0 0 0.5rem 0;
     color: #2c3e50;
 }
 
-.back-link {
-    text-decoration: none;
-    color: #3498db;
+.stock-price-subheader .price {
+    font-size: 1.2rem;
     font-weight: bold;
+    margin-right: 0.75rem;
 }
 
-.details-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+.stock-price-subheader .change {
+    font-size: 1.2rem;
+    font-weight: 500;
 }
 
-.detail-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem;
+/* --- Sentiment Text Colors --- */
+.positive-text { color: #27ae60; }
+.negative-text { color: #e74c3c; }
+.neutral-text { color: #7f8c8d; }
+
+/* --- Summary Section --- */
+.summary-section {
     background-color: #f8f9fa;
+    border-left: 5px solid #61dafb;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
     border-radius: 5px;
-    border-left: 4px solid #61dafb;
 }
 
-.detail-key {
+.summary-section h3 {
+    margin-top: 0;
+    color: #34495e;
+}
+
+.summary-section ul {
+    padding-left: 20px;
+    margin: 1rem 0 0 0;
+}
+
+.summary-section li {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+}
+
+.summary-section li strong {
+    font-weight: 600;
+}
+
+.sentiments-container {
+    display: flex;
+    gap: 2rem;
     font-weight: bold;
     color: #555;
 }
 
-.detail-value {
+.sentiments-container span {
+    font-weight: bold;
+}
+
+/* --- Tabs --- */
+.tabs-container {
+    margin-top: 2rem;
+}
+
+.tab-buttons {
+    border-bottom: 2px solid #e0e0e0;
+    display: flex;
+}
+
+.tab-button {
+    padding: 0.8rem 1.5rem;
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+    font-size: 1.1rem;
+    color: #7f8c8d;
+    font-weight: 500;
+    position: relative;
+    bottom: -2px;
+}
+
+.tab-button.active {
+    color: #3498db;
+    border-bottom: 3px solid #3498db;
+}
+
+.tab-content {
+    padding: 2rem 0;
+}
+
+/* --- Overview Tab Grid Layout --- */
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem 4rem; /* row-gap column-gap */
+}
+
+.overview-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.metric-item {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: baseline;
+}
+
+.metric-label {
+    color: #555;
+    font-size: 1rem;
+}
+
+.metric-value {
     color: #2c3e50;
+    font-weight: bold;
     font-family: monospace;
     font-size: 1.1rem;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 900px) {
+    .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Styles for Header Actions --- */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.refresh-button {
+    background-color: transparent;
+    border: 1px solid #3498db;
+    color: #3498db;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap; /* Prevent button text from wrapping */
+}
+
+.refresh-button:hover {
+    background-color: #3498db;
+    color: #fff;
+}
+
+.analysis-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.sentiments-display {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #555;
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.sentiments-display strong {
+    font-weight: 700;
+}
+
+.analysis-cards-container {
+    display: flex;
+    flex-wrap: wrap; /* Allows cards to wrap to the next line on smaller screens */
+    gap: 2rem; /* Space between the cards */
 }

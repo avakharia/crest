@@ -1,8 +1,19 @@
 import logging
+import json
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from app.screener import run_screener, get_stock_details
-import json
+from app.screener import run_screener, get_stock_details, get_steer_analysis
+from dotenv import load_dotenv
+load_dotenv()
+
+# --- 1. Load Ticker Data on Startup ---
+try:
+    with open('app/data/tickers.json', 'r') as f:
+        TICKER_LIST = json.load(f)
+    logging.info(f"Successfully loaded {len(TICKER_LIST)} tickers.")
+except FileNotFoundError:
+    TICKER_LIST = []
+    logging.error("tickers.json not found. Search will not work.")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 app = Flask(__name__)
@@ -56,6 +67,43 @@ def stock_details(ticker):
         return jsonify(details)
     else:
         return jsonify({"error": f"Could not retrieve data for ticker '{ticker}'"}), 404
+
+# --- 2. Add the New Search Endpoint ---
+@app.route('/api/search', methods=['GET'])
+def search_tickers():
+    """
+    Searches the loaded ticker list based on a query parameter.
+    """
+    query = request.args.get('q', '').lower()
+    
+    # Don't search if the query is too short
+    if len(query) < 1:
+        return jsonify([])
+
+    # Filter the list for tickers or names that start with the query
+    suggestions = [
+        item for item in TICKER_LIST
+        if item['ticker'].lower().startswith(query) or item['name'].lower().startswith(query)
+    ]
+    
+    # Return a limited number of suggestions (e.g., the top 10)
+    return jsonify(suggestions[:10])
+
+@app.route('/api/steer', methods=['POST'])
+def steer_analysis():
+    """
+    Receives filters from the Steer page and returns analysis.
+    """
+    data = request.get_json()
+    tickers = data.get('tickers')
+    time_period = data.get('timePeriod')
+    investment_period = data.get('investmentPeriod')
+
+    if not tickers:
+        return jsonify({"error": "Ticker(s) must be provided."}), 400
+
+    analysis_results = get_steer_analysis(tickers, time_period, investment_period)
+    return jsonify(analysis_results)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
