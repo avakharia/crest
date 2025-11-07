@@ -84,3 +84,111 @@ Follow these steps to set up and run the Crest application on your local machine
 ```bash
 git clone <your-repository-url>
 cd crest-app
+```
+
+### 2. Backend Setup
+Navigate to the backend directory and set up the Python environment.
+
+```bash
+cd backend
+```
+
+#### a. Create and Activate Virtual Environment
+
+This step is crucial to isolate project dependencies.
+
+```bash
+On macOS / Linux:
+python3 -m venv venv
+source venv/bin/activate
+```
+
+On Windows:
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+Your terminal prompt should now start with (venv).
+```
+
+#### b. Install Python Dependencies
+
+Use the python -m pip command to ensure packages are installed inside the virtual environment.
+
+```bash
+python -m pip install -r requirements.txt
+c. Set Up Environment Variables
+````
+
+You need to provide API keys for the Gemini and SEC Filing services.
+
+1. Create a file named .env in the backend/ directory.
+2. Copy the contents of the example below into your new .env file.
+3. Replace the placeholder values with your actual API keys.
+
+.env
+```bash
+# Get your key from Google AI Studio
+GEMINI_API_KEY="YOUR_GOOGLE_GEMINI_API_KEY"
+
+# Get your free key from sec-api.io
+SEC_API_KEY="YOUR_SEC_API_KEY"
+```
+*Security Note*: The .env file should never be committed to version control. Ensure your .gitignore file includes a line for .env.
+
+### 3. Frontend Setup
+
+In a new terminal window, navigate to the frontend directory.
+
+```bash
+cd frontend
+```
+
+Install Node.js Dependencies
+
+```bash
+npm install
+```
+
+## ▶️ Running the Application
+
+Crest can be run as a full web application or as a command-line tool for the Scout feature.
+
+### Running the Full Web Application (Browser)
+You need to have two terminals open simultaneously.
+
+1. Start the Backend Server
+
+- In your first terminal, navigate to the backend/ directory.
+- Make sure your virtual environment is activated ((venv) is visible).
+- Run the Flask application:
+```bash
+python -m app.main
+```
+- The backend will start and listen on http://localhost:5001.
+
+2. Start the Frontend Server
+
+- In your second terminal, navigate to the frontend/ directory.
+- Run the React development server:
+```bash
+npm start
+```
+- Your default web browser will automatically open to http://localhost:3000. You can now use the full Crest application.
+
+## Running the Scout CLI (Command Line)
+The original Scout stock screening feature can be run directly from the command line.
+
+- Navigate to the backend/ directory.
+- Activate your virtual environment: source venv/bin/activate.
+- Run the cli.py script with your desired filter arguments.
+
+Example Command:
+```bash
+python cli.py --sector "Technology" --analyst_rec "Strong Buy" --price "Over $50"
+```
+
+To see all available filter options, use the help flag:
+```bash
+python cli.py -h
+```
