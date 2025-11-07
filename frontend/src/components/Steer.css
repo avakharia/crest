@@ -192,42 +192,113 @@
 .signal-sell { background-color: #c0392b; }
 .signal-neutral { background-color: #7f8c8d; }
 
-/* --- New Styles for Filings Section --- */
-.filings-section {
-    margin-top: 2.5rem;
+
+.single-card-row {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
 }
-.filings-section h4 {
-    font-size: 1.3rem;
-    color: #2c3e50;
+
+/* New container to act as the card */
+.filings-card-container {
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+}
+
+/* New header for the filings card */
+.filings-header {
     margin-bottom: 1.5rem;
     border-bottom: 1px solid #e0e0e0;
     padding-bottom: 1rem;
+}
+
+.filings-header h4 {
+    font-size: 1.04rem; /* Match Signal Trend title size */
+    margin: 0;
+    color: #2c3e50;
+}
+
+/* The FilingsList container now just provides spacing */
+.filings-list-container {
+    /* This can be kept if it contains specific styles, or its styles
+       can be moved up. For now, it just acts as a wrapper. */
 }
 
 .filings-table {
     width: 100%;
     border-collapse: collapse;
 }
-.filings-table th, .filings-table td {
+
+/* Remove borders from the table to make it look like part of the card */
+.filings-table th, 
+.filings-table td {
     text-align: left;
     padding: 0.8rem 1rem;
-    border-bottom: 1px solid #f0f0f0;
+    border-top: 1px solid #f0f0f0; /* Use top border for rows */
+    border-bottom: none; /* Remove bottom border */
 }
+
+.filings-table tr:first-child td {
+    border-top: none; /* Remove top border for the very first row */
+}
+
 .filings-table th {
-    background-color: #f8f9fa;
+    background-color: transparent; /* Remove header background */
+    border-top: none;
+    padding-top: 0;
     color: #555;
     font-weight: 600;
+    font-size: 0.8rem;
 }
+
 .filings-table td strong {
     font-family: monospace;
 }
+
 .filings-table a {
     color: #3498db;
     text-decoration: none;
     font-weight: bold;
 }
+
 .filings-table a:hover {
     text-decoration: underline;
+}
+
+/* --- Loader and Load More Button --- */
+.small-loader {
+    width: 30px;
+    height: 30px;
+    border-width: 3px;
+    margin: 2rem auto;
+}
+
+.load-more-container {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.load-more-button {
+    background-color: #f1f3f5;
+    color: #555;
+    border: 1px solid #dee2e6;
+    padding: 0.6rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.load-more-button:hover {
+    background-color: #e9ecef;
+    border-color: #ced4da;
+}
+.end-of-results {
+    text-align: center;
+    color: #999;
+    margin-top: 2rem;
+    font-style: italic;
 }
 
 /* ========================================================================= */

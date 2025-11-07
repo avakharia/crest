@@ -121,7 +121,7 @@ function Steer() {
         }
 
         // 2. Helper to determine the color class based on the change
-        const changeColorClass = priceChangePercent < 0 ? 'negative-text' : 'positive-text';
+        // const changeColorClass = priceChangePercent < 0 ? 'negative-text' : 'positive-text';
 
         // 3. Format the change values for display
         const formattedPriceChange = `${priceChange >= 0 ? '+' : ''}${priceChange.toFixed(2)}`;
@@ -190,9 +190,13 @@ function Steer() {
                 </div>
 
                 {/* SEC Filings list */}
-                <div className="filings-section">
-                    <h4>Recent SEC Filings</h4>
-                    <FilingsList filings={activeStock.sec_filings} />
+                <div className="single-card-row">
+                    <div className="filings-card-container">
+                        <div className="filings-header">
+                            <h4>Recent SEC Filings</h4>
+                        </div>
+                        <FilingsList ticker={activeStock.Ticker} />
+                    </div>
                 </div>
             </div>
         );
@@ -252,5 +256,9 @@ function Steer() {
         </div>
     );
 }
+
+// Re-include placeholders for completeness
+const StockOverviewData = ({ data }) => { /* ... */ };
+Steer.defaultProps = { StockOverview: StockOverviewData };
 
 export default Steer;

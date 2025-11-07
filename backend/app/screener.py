@@ -1,20 +1,16 @@
 import pandas as pd
+import yfinance as yf
+import logging
+import json
+import concurrent.futures
 from finvizfinance.screener.overview import Overview
 from finvizfinance.screener.valuation import Valuation
 from finvizfinance.screener.ownership import Ownership
 from finvizfinance.screener.performance import Performance
 from finvizfinance.screener.technical import Technical
-import yfinance as yf
-import logging
-import json
-import concurrent.futures
 from app.analysis import analyze_stock_with_gemini
-from app.technical_analyzer import perform_technical_analysis, get_sec_filings # Import new filing function
-from edgartools import set_identity
-
-# --- 2. Set Your Identity for EDGAR ---
-# This is required by the SEC. Replace with your actual info.
-set_identity("atit.vakharia@gmail..com")
+from app.technical_analyzer import perform_technical_analysis, get_sec_filings
+from sec_api import QueryApi # 1. Import the correct API class
 
 # The run_screener function is correct and remains unchanged.
 def run_screener(filters):
@@ -110,7 +106,7 @@ def get_stock_details(ticker, time_period='Last 1 year'):
             'Perf 5Y': 'N/A',
         }
 
-        details['sec_filings'] = get_sec_filings(ticker, time_period)
+        # details['sec_filings'] = get_sec_filings(ticker, time_period)
         
         # 5. Perform Gemini analysis on the complete, reliable data.
         analysis = analyze_stock_with_gemini(details)

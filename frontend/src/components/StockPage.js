@@ -173,7 +173,7 @@ function StockPage() {
                     )}
                     {activeTab === 'Financials' && (
                         <div className="financials-tab-content">
-                            <FilingsList filings={stockData.sec_filings} />
+                            <FilingsList ticker={stockData.Ticker} />
                         </div>
                     )}
                 </div>

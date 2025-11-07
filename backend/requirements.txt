@@ -4,6 +4,8 @@ finvizfinance
 yfinance
 pandas
 python-dotenv
+sec-api
 google-generativeai
 TA-Lib
-edgartools
+requests
+beautifulsoup4

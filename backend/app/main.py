@@ -1,12 +1,14 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import logging
 import json
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from app.screener import run_screener, get_stock_details, get_steer_analysis
-from dotenv import load_dotenv
-load_dotenv()
+from app.technical_analyzer import get_sec_filings
 
-# --- 1. Load Ticker Data on Startup ---
+# --- Load Ticker Data on Startup ---
 try:
     with open('app/data/tickers.json', 'r') as f:
         TICKER_LIST = json.load(f)
@@ -15,7 +17,7 @@ except FileNotFoundError:
     TICKER_LIST = []
     logging.error("tickers.json not found. Search will not work.")
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# --- App Initialization ---
 app = Flask(__name__)
 CORS(app)
 
@@ -104,6 +106,21 @@ def steer_analysis():
 
     analysis_results = get_steer_analysis(tickers, time_period, investment_period)
     return jsonify(analysis_results)
+
+@app.route('/api/filings/<ticker>', methods=['GET'])
+def get_paginated_filings(ticker):
+    """
+    Returns a paginated list of SEC filings for a given ticker.
+    """
+    # Get the 'page' from the query string, default to page 1
+    page = request.args.get('page', 1, type=int)
+    
+    filings = get_sec_filings(ticker.upper(), page)
+    
+    if filings is not None:
+        return jsonify(filings)
+    else:
+        return jsonify({"error": f"Could not retrieve filings for ticker '{ticker}'"}), 404
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
